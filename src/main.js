@@ -70,13 +70,62 @@ class CaliforniaWorld {
       }
     }, 30000)
 
-    // Gently dismiss arrival whisper after a few seconds or on first interaction
-    const dismissWhisper = () => {
-      if (!this.arrivalWhisper) return
-      this.arrivalWhisper.classList.add('is-dismissed')
+    // Sync arrival whisper to whichever region you landed in, fade in softly,
+    // and dissolve naturally like fog on first gesture or after a brief pause.
+    this._runArrivalWhisper()
+  }
+
+  _runArrivalWhisper() {
+    const el = this.arrivalWhisper
+    if (!el) return
+
+    const eyebrow = el.querySelector('.arrival-eyebrow')
+    const title = el.querySelector('.arrival-title')
+    if (eyebrow) eyebrow.textContent = `${this.currentRegion.name}, California`
+    if (title) title.textContent = this.currentRegion.subtitle
+
+    // Fade in on next animation frame
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        if (!el.classList.contains('is-dismissed')) {
+          el.classList.add('is-visible')
+        }
+      })
+    })
+
+    let dismissed = false
+    let startPt = null
+    const mountedAt = performance.now()
+
+    const dismiss = () => {
+      if (dismissed) return
+      dismissed = true
+      clearTimeout(autoTimer)
+      window.removeEventListener('pointerdown', dismiss)
+      window.removeEventListener('keydown', dismiss)
+      window.removeEventListener('pointermove', onMove)
+      el.classList.remove('is-visible')
+      el.classList.add('is-dismissed')
+      setTimeout(() => {
+        el.hidden = true
+      }, 1250)
     }
-    this.viewport.addEventListener('pointerdown', dismissWhisper, { once: true })
-    setTimeout(dismissWhisper, 5600)
+
+    const onMove = (e) => {
+      if (performance.now() - mountedAt < 700) return
+      if (!startPt) {
+        startPt = { x: e.clientX, y: e.clientY }
+        return
+      }
+      if (Math.hypot(e.clientX - startPt.x, e.clientY - startPt.y) > 55) {
+        dismiss()
+      }
+    }
+
+    window.addEventListener('pointerdown', dismiss, { passive: true })
+    window.addEventListener('keydown', dismiss)
+    window.addEventListener('pointermove', onMove, { passive: true })
+    const autoTimer = setTimeout(dismiss, 3600)
   }
 
   _initialRegionFromHash() {

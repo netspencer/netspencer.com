@@ -401,9 +401,10 @@ export const REGIONS = [
     accent: '#e38764',
     travelNote: 'Dropping down the coast toward salt air and pink skies...',
     nightLights: [
-      { x: 86.2, y: 44.0, r: 105, color: 'rgba(255, 204, 128, 0.72)' }, // Roundhouse pier pavilion glow
-      { x: 64.0, y: 46.5, r: 50, color: 'rgba(255, 214, 150, 0.45)' }, // pier lamps
-      { x: 48.0, y: 46.5, r: 50, color: 'rgba(255, 214, 150, 0.45)' },
+      { x: 86.2, y: 44.0, r: 78, color: 'rgba(255, 204, 128, 0.62)' }, // Roundhouse pier pavilion glow
+      { x: 63.8, y: 43.2, r: 30, color: 'rgba(255, 214, 150, 0.42)' }, // pier lamp
+      { x: 54.0, y: 43.2, r: 30, color: 'rgba(255, 214, 150, 0.42)' }, // pier lamp
+      { x: 44.8, y: 43.2, r: 30, color: 'rgba(255, 214, 150, 0.42)' }, // pier lamp
     ],
     neighbors: [
       { id: 'big-sur', direction: 'north', label: 'North to Big Sur', route: 'CA-1 N · 5 hrs' },
