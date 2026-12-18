@@ -1,5 +1,6 @@
+import { getWeather } from './world/weather.js'
 import './style.css'
-import { REGIONS, getRegionById, getAllArtifacts } from './world/regions.js'
+import { REGIONS, getRegionById } from './world/regions.js'
 import { getCaliforniaTime, formatHour, getTimeAtmosphere } from './world/timeOfDay.js'
 import { PanEngine } from './world/panEngine.js'
 import { AtmosphereEngine } from './world/atmosphere.js'
@@ -27,7 +28,6 @@ class CaliforniaWorld {
     this.hudRegionName = document.getElementById('hud-region-name')
     this.hudCoords = document.getElementById('hud-coords')
     this.hudTime = document.getElementById('hud-time')
-    this.hudCount = document.getElementById('hud-count')
     this.neighborTrails = document.getElementById('neighbor-trails')
     this.btnAtlas = document.getElementById('btn-atlas')
     this.btnJournal = document.getElementById('btn-journal')
@@ -36,13 +36,11 @@ class CaliforniaWorld {
     this.timeSlider = document.getElementById('time-slider')
 
     this.discoveredIds = this._loadDiscovered()
-    this.totalArtifacts = getAllArtifacts().length
-    this.currentRegion = getRegionById(this._initialRegionFromHash())
-    this.activeOverlay = null // { type: 'artifact' | 'atlas' | 'journal', artifact?: obj }
+    this.currentRegion = this._route().region
+    this.activeOverlay = null
     this.isTransitioning = false
 
-    // Start in real Pacific Time, unless it's pitch-black middle of night where
-    // we still respect real CA time (and our moonlight + glowing brass lantern looks gorgeous!)
+    // Start in live Pacific time.
     this.liveTimeMode = true
     const caNow = getCaliforniaTime()
     this.currentHour = caNow.decimalHour
@@ -55,13 +53,24 @@ class CaliforniaWorld {
         this.atmosphere.resize(stageW, stageH)
       }
     })
-    this.atmosphere.resize(this.pan.stageW, this.pan.stageH)
 
     this._bindControls()
     this._applyTimeOfDay(this.currentHour, true)
     this._mountRegion(this.currentRegion, { instant: true })
-    this._updateDiscoveryCount()
-    this._preloadAllArt()
+    const { artifact } = this._route()
+    if (artifact) this.openArtifact(artifact)
+    else history.replaceState(null, '', '#' + this.currentRegion.id)
+
+    window.addEventListener('popstate', () => {
+      this.travelToken = null
+      this.isTransitioning = false
+      this.travelCurtain.classList.remove('is-visible')
+      this.closeOverlay(false)
+      const { region, artifact } = this._route()
+      if (region !== this.currentRegion) this._mountRegion(region, { instant: true })
+      if (artifact) this.openArtifact(artifact)
+    })
+    setInterval(() => this._refreshWeather(), 900000)
 
     // Keep live Pacific Time ticking every 30s when in Live mode
     setInterval(() => {
@@ -72,7 +81,7 @@ class CaliforniaWorld {
 
     // Sync arrival whisper to whichever region you landed in, fade in softly,
     // and dissolve naturally like fog on first gesture or after a brief pause.
-    this._runArrivalWhisper()
+    if (!artifact) this._runArrivalWhisper()
   }
 
   _runArrivalWhisper() {
@@ -81,8 +90,18 @@ class CaliforniaWorld {
 
     const eyebrow = el.querySelector('.arrival-eyebrow')
     const title = el.querySelector('.arrival-title')
-    if (eyebrow) eyebrow.textContent = `${this.currentRegion.name}, California`
-    if (title) title.textContent = this.currentRegion.subtitle
+    eyebrow.textContent = this.currentRegion.name + ', California'
+    const sub = el.querySelector('.arrival-sub')
+    if (this.currentRegion.id === 'mill-valley') {
+      sub.innerHTML += '<br><button class="intro-link">Open my notebook ↗</button>'
+      sub.querySelector('button').addEventListener('click', () => {
+        dismiss()
+        this.openArtifact(this.currentRegion.artifacts[0])
+      })
+    } else {
+      title.textContent = this.currentRegion.subtitle
+      sub.textContent = 'Drag to explore. Tap a light to read a field note.'
+    }
 
     // Fade in on next animation frame
     requestAnimationFrame(() => {
@@ -94,16 +113,13 @@ class CaliforniaWorld {
     })
 
     let dismissed = false
-    let startPt = null
-    const mountedAt = performance.now()
-
     const dismiss = () => {
       if (dismissed) return
       dismissed = true
       clearTimeout(autoTimer)
-      window.removeEventListener('pointerdown', dismiss)
-      window.removeEventListener('keydown', dismiss)
-      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerdown', onGesture)
+      window.removeEventListener('keydown', onGesture)
+      el.inert = true
       el.classList.remove('is-visible')
       el.classList.add('is-dismissed')
       setTimeout(() => {
@@ -111,27 +127,24 @@ class CaliforniaWorld {
       }, 1250)
     }
 
-    const onMove = (e) => {
-      if (performance.now() - mountedAt < 700) return
-      if (!startPt) {
-        startPt = { x: e.clientX, y: e.clientY }
-        return
-      }
-      if (Math.hypot(e.clientX - startPt.x, e.clientY - startPt.y) > 55) {
-        dismiss()
-      }
+    const onGesture = (event) => {
+      if (!el.contains(event.target) && event.key !== 'Tab') dismiss()
     }
-
-    window.addEventListener('pointerdown', dismiss, { passive: true })
-    window.addEventListener('keydown', dismiss)
-    window.addEventListener('pointermove', onMove, { passive: true })
-    const autoTimer = setTimeout(dismiss, 3600)
+    window.addEventListener('pointerdown', onGesture, { passive: true })
+    window.addEventListener('keydown', onGesture)
+    const autoTimer = setTimeout(() => {
+      if (!el.matches(':focus-within, :hover')) dismiss()
+    }, 6000)
+    el.addEventListener('focusout', dismiss)
+    el.addEventListener('pointerleave', e => {
+      if (e.pointerType === 'mouse' && !el.matches(':focus-within')) dismiss()
+    })
   }
 
-  _initialRegionFromHash() {
-    const hash = window.location.hash.replace(/^#/, '').trim()
-    if (REGIONS.some((r) => r.id === hash)) return hash
-    return 'mill-valley'
+  _route() {
+    const [id, item] = location.hash.slice(1).split('/')
+    const region = getRegionById(id)
+    return { region, artifact: region.artifacts.find(a => a.id === item) }
   }
 
   _loadDiscovered() {
@@ -156,39 +169,42 @@ class CaliforniaWorld {
     if (!this.discoveredIds.has(artifactId)) {
       this.discoveredIds.add(artifactId)
       this._saveDiscovered()
-      this._updateDiscoveryCount()
       const pin = this.hotspotsLayer.querySelector(`[data-artifact-id="${artifactId}"]`)
       if (pin) pin.classList.add('is-found')
     }
   }
 
-  _updateDiscoveryCount() {
-    this.hudCount.textContent = `${this.discoveredIds.size}/${this.totalArtifacts}`
-  }
-
-  _preloadAllArt() {
-    // Gently preload neighboring scenes & atlas after initial paint
-    setTimeout(() => {
-      const urls = ['/art/california-map.jpg', ...REGIONS.map((r) => r.image)]
-      urls.forEach((src) => {
-        const img = new Image()
-        img.src = src
-      })
-    }, 800)
+  async _refreshWeather() {
+    const region = this.currentRegion
+    const link = document.getElementById('weather')
+    link.hidden = true
+    this.atmosphere.weather = null
+    try {
+      const weather = await getWeather(region)
+      if (region !== this.currentRegion) return
+      this.atmosphere.weather = weather.effect
+      this.atmosphere.invalidate()
+      link.textContent = weather.label + ' · Open-Meteo'
+      link.hidden = false
+    } catch {
+      // The painting and local time still work offline.
+      this.atmosphere.invalidate()
+    }
   }
 
   _mountRegion(region, { instant = false } = {}) {
     this.currentRegion = region
     this.painting.src = region.image
+    this.stage.dataset.region = region.id
     this.painting.alt = `${region.name} — ${region.subtitle}`
     this.atmosphere.setRegion(region)
     this.sound.setProfile(region.soundProfile)
     this.pan.reset(instant)
 
-    // Update URL hash cleanly without scrolling
-    if (window.location.hash !== `#${region.id}`) {
-      history.replaceState(null, '', `#${region.id}`)
+    if (region.id === 'mill-valley' && this.pan.vh > this.pan.vw) {
+      this.pan.panToPercent(37, 50, true)
     }
+    this._refreshWeather()
 
     // Update HUD text
     this.hudRegionName.textContent = region.name
@@ -226,6 +242,11 @@ class CaliforniaWorld {
       .join('')
 
     this.hotspotsLayer.querySelectorAll('[data-artifact-id]').forEach((btn) => {
+      btn.addEventListener('focus', () => {
+        if (!btn.matches(':focus-visible')) return
+        const { x, y } = region.artifacts.find(a => a.id === btn.dataset.artifactId)
+        this.pan.panToPercent(x, y, true)
+      })
       btn.addEventListener('click', (e) => {
         e.stopPropagation()
         if (this.pan.hasDragged) return
@@ -268,6 +289,10 @@ class CaliforniaWorld {
       return
     }
 
+    this._closeDocks()
+    const token = Symbol()
+    this.travelToken = token
+    this.arrivalWhisper.hidden = true
     this.isTransitioning = true
     this.closeOverlay()
     this.sound.playChime(1)
@@ -277,25 +302,37 @@ class CaliforniaWorld {
     this.travelCurtain.classList.add('is-visible')
 
     // Ensure the target painting is decoded before revealing
-    const preload = new Promise((resolve) => {
-      const img = new Image()
-      img.onload = () => resolve()
-      img.onerror = () => resolve()
-      img.src = target.image
-    })
+    const img = new Image()
+    img.src = target.image
+    const delay = ms => new Promise(resolve => setTimeout(resolve, this.pan.reducedMotion ? 0 : ms))
+    try {
+      await Promise.all([img.decode(), delay(480)])
+    } catch {
+      if (token !== this.travelToken) return
+      this.travelCurtain.classList.remove('is-visible')
+      this.isTransitioning = false
+      this.openAtlas()
+      this.overlayRoot.querySelector('.atlas-footer .mono-meta').textContent =
+        'Couldn’t load ' + target.name + '. Tap a pin to try again.'
+      return
+    }
 
-    await Promise.all([preload, new Promise((r) => setTimeout(r, 480))])
-
+    if (token !== this.travelToken) return
+    history.pushState(null, '', '#' + target.id)
     this._mountRegion(target, { instant: true })
-    await new Promise((r) => setTimeout(r, 120))
+    await delay(120)
+    if (token !== this.travelToken) return
     this.travelCurtain.classList.remove('is-visible')
 
-    await new Promise((r) => setTimeout(r, 420))
+    await delay(420)
+    if (token !== this.travelToken) return
     this.isTransitioning = false
     if (afterTravel) afterTravel()
   }
 
   openArtifact(artifact) {
+    const hash = '#' + this.currentRegion.id + '/' + artifact.id
+    if (location.hash !== hash) history.pushState({ item: true }, '', hash)
     this._markDiscovered(artifact.id)
     this.sound.playChime()
     this.pan.panToPercent(artifact.x, artifact.y)
@@ -306,8 +343,7 @@ class CaliforniaWorld {
       timeAtmo: this.timeAtmo,
       soundEnabled: this.sound.enabled,
     })
-    this.overlayRoot.hidden = false
-    requestAnimationFrame(() => this.overlayRoot.classList.add('is-open'))
+    this._showOverlay()
 
     this.overlayRoot.querySelectorAll('[data-close-artifact]').forEach((btn) => {
       btn.addEventListener('click', () => this.closeOverlay())
@@ -331,8 +367,7 @@ class CaliforniaWorld {
       currentRegionId: this.currentRegion.id,
       discoveredIds: this.discoveredIds,
     })
-    this.overlayRoot.hidden = false
-    requestAnimationFrame(() => this.overlayRoot.classList.add('is-open'))
+    this._showOverlay()
 
     this.overlayRoot.querySelector('[data-close-atlas]')?.addEventListener('click', () => this.closeOverlay())
     this.overlayRoot.querySelectorAll('[data-travel-to]').forEach((btn) => {
@@ -347,8 +382,7 @@ class CaliforniaWorld {
       currentRegionId: this.currentRegion.id,
       discoveredIds: this.discoveredIds,
     })
-    this.overlayRoot.hidden = false
-    requestAnimationFrame(() => this.overlayRoot.classList.add('is-open'))
+    this._showOverlay()
 
     this.overlayRoot.querySelector('[data-close-journal]')?.addEventListener('click', () => this.closeOverlay())
     this.overlayRoot.querySelectorAll('[data-travel-to]').forEach((btn) => {
@@ -369,17 +403,48 @@ class CaliforniaWorld {
     })
   }
 
-  closeOverlay() {
+  _closeDocks() {
+    document.querySelectorAll('.dock[open]').forEach(dock => dock.open = false)
+  }
+
+  _showOverlay() {
+    this._closeDocks()
+    this.arrivalWhisper.hidden = true
+    const root = this.overlayRoot
+    const content = root.querySelector('[role="dialog"]')
+    root.setAttribute('aria-label', content.getAttribute('aria-label'))
+    content.removeAttribute('role')
+    content.removeAttribute('aria-modal')
+    root.showModal()
+    root.scrollTop = 0
+    root.classList.add('is-open')
+    root.querySelector('button')?.focus({ preventScroll: true })
+  }
+
+  closeOverlay(updateUrl = true) {
     if (!this.activeOverlay) return
+    if (updateUrl && this.activeOverlay.type === 'artifact') {
+      if (history.state?.item) {
+        history.back()
+        return // popstate closes the dialog after navigation restores focus.
+      }
+      history.replaceState(null, '', '#' + this.currentRegion.id)
+    }
+    const artifactId = this.activeOverlay.artifact?.id
     this.activeOverlay = null
     this.pan.setLocked(false)
+    this.overlayRoot.close()
+    // The intro button disappears and direct links have no focus origin.
+    // Wait for native dialog focus restoration before choosing a fallback.
+    if (artifactId) {
+      requestAnimationFrame(() => {
+        if (this.activeOverlay || document.activeElement !== document.body) return
+        const pin = this.hotspotsLayer.querySelector(`[data-artifact-id="${artifactId}"]`)
+        pin?.focus({ preventScroll: true })
+      })
+    }
     this.overlayRoot.classList.remove('is-open')
-    setTimeout(() => {
-      if (!this.activeOverlay) {
-        this.overlayRoot.hidden = true
-        this.overlayRoot.innerHTML = ''
-      }
-    }, 220)
+    this.overlayRoot.replaceChildren()
   }
 
   _applyTimeOfDay(hour, isLive) {
@@ -387,7 +452,7 @@ class CaliforniaWorld {
     this.currentHour = ((hour % 24) + 24) % 24
     this.timeAtmo = getTimeAtmosphere(this.currentHour)
 
-    this.painting.style.filter = this.timeAtmo.filter
+    this.stage.style.setProperty('--light', this.timeAtmo.filter + this.atmosphere.seasonFilter)
     this.atmosphere.setTimeAtmosphere(this.timeAtmo)
     this.timeSlider.value = String(this.currentHour.toFixed(1))
 
@@ -407,6 +472,8 @@ class CaliforniaWorld {
     const timeStr = isLive ? getCaliforniaTime().formatted : formatHour(this.currentHour)
     this.hudTime.textContent = `${timeStr} · ${this.timeAtmo.label}`
 
+    document.getElementById('clock-label').textContent = this.hudTime.textContent
+    this.timeSlider.setAttribute('aria-valuetext', timeStr)
     // Sync active preset chip
     document.querySelectorAll('[data-time-live], [data-time-hour]').forEach((el) => {
       el.classList.remove('is-active')
@@ -427,6 +494,18 @@ class CaliforniaWorld {
   }
 
   _bindControls() {
+    document.addEventListener('pointerdown', e => {
+      if (!e.target.closest('.dock')) this._closeDocks()
+    })
+    this.overlayRoot.addEventListener('cancel', e => {
+      e.preventDefault()
+      this.closeOverlay()
+    })
+    this.overlayRoot.addEventListener('click', e => {
+      if (e.target.closest('[data-studio]')) {
+        this.openArtifact(this.currentRegion.artifacts.find(a => a.kind === 'studio'))
+      }
+    })
     this.btnAtlas.addEventListener('click', () => {
       if (this.activeOverlay?.type === 'atlas') this.closeOverlay()
       else this.openAtlas()
@@ -472,10 +551,13 @@ class CaliforniaWorld {
 
     // Keyboard shortcuts
     window.addEventListener('keydown', (e) => {
-      if (e.target.closest('input, textarea')) return
+      if (e.metaKey || e.ctrlKey || e.altKey || this.isTransitioning) return
       if (e.key === 'Escape') {
-        this.closeOverlay()
-      } else if (e.key.toLowerCase() === 'm') {
+        this._closeDocks()
+        return // Native dialog cancel handles Escape.
+      }
+      if (this.activeOverlay?.type === 'artifact' || e.target.closest('input, textarea')) return
+      if (e.key.toLowerCase() === 'm') {
         if (this.activeOverlay?.type === 'atlas') this.closeOverlay()
         else this.openAtlas()
       } else if (e.key.toLowerCase() === 'j') {

@@ -48,9 +48,9 @@
   position: relative;
   width: 100vw;
   height: 100dvh;
-  overflow: hidden;
+  overflow: clip;
   cursor: grab;
-  touch-action: none;
+  touch-action: manipulation;
   background: #16130f;
 }
 .world-viewport.is-dragging {
@@ -58,6 +58,7 @@
 }
 
 .world-stage {
+  touch-action: none;
   position: absolute;
   top: 50%;
   left: 50%;
@@ -66,6 +67,7 @@
 }
 
 .scene-painting {
+  filter: var(--light);
   position: absolute;
   inset: 0;
   width: 100%;
@@ -129,8 +131,8 @@
 
 .hotspot-halo {
   position: absolute;
-  width: 34px;
-  height: 34px;
+  width: 27px;
+  height: 27px;
   border-radius: 999px;
   border: 1.5px solid rgba(255, 241, 206, 0.78);
   background: radial-gradient(circle, rgba(255, 224, 152, 0.34) 0%, rgba(255, 214, 130, 0) 70%);
@@ -141,8 +143,8 @@
 
 .hotspot-core {
   position: relative;
-  width: 11px;
-  height: 11px;
+  width: 8px;
+  height: 8px;
   border-radius: 999px;
   background: #fff6dc;
   box-shadow:
@@ -372,15 +374,6 @@
 }
 .hud-pill--icon.is-active .icon-sound-off {
   display: none;
-}
-
-.hud-count {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  padding: 0.1rem 0.42rem;
-  border-radius: 999px;
-  background: rgba(245, 200, 118, 0.2);
-  color: #f7d591;
 }
 
 /* ==========================================================================
@@ -729,7 +722,7 @@
   top: 0;
   right: 3.6rem;
   width: 14px;
-  height: 36px;
+  height: 24px;
   background: #a7462d;
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
   opacity: 0.88;
@@ -759,6 +752,8 @@
   background: rgba(196, 146, 84, 0.1);
 }
 .journal-footer {
+  display: flex;
+  gap: 1.25rem;
   margin-top: 1.25rem;
   padding-top: 0.85rem;
   border-top: 1px dashed rgba(114, 92, 64, 0.3);
@@ -1902,24 +1897,13 @@
    ========================================================================== */
 
 @media (max-width: 680px) {
-  .hud-pill span:not(.hud-count) {
-    display: none;
-  }
-  .place-meta {
-    display: none;
-  }
-  .time-slider-wrap {
-    display: none;
-  }
-  .neighbor-trails {
-    max-width: 100%;
-  }
+
   .trail-pill {
     font-size: 0.72rem;
     padding: 0.36rem 0.65rem;
   }
   .artifact-journal {
-    padding: 1.65rem 1.35rem 1.4rem 2.25rem;
+    padding: 1.65rem 1.35rem 1.4rem 2.65rem;
   }
   .postcard-card {
     min-height: 30rem;
@@ -1952,4 +1936,142 @@
   .cassette-shell.is-playing .cassette-reel {
     animation: none;
   }
+}
+
+/* Leave the landscape open until a visitor unfolds a control. */
+.dock {
+  position: relative;
+  pointer-events: auto;
+}
+.dock summary {
+  list-style: none;
+  cursor: pointer;
+  min-height: 44px;
+  min-width: 44px;
+  justify-content: center;
+}
+.dock summary::-webkit-details-marker { display: none; }
+.dock summary svg { width: 20px; height: 20px; }
+.dock:last-child summary { padding: 0; }
+.neighbor-trails, .time-dock {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  flex-direction: column;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  flex-wrap: nowrap;
+}
+.neighbor-trails { left: 0; }
+.trail-pill { min-height: 44px; background: #211a13ed; }
+.time-dock {
+  right: 0;
+  border-radius: 18px;
+  padding: 14px;
+  background: #211a13ef;
+  color: #f6efe0;
+  font: 12px var(--font-mono);
+}
+.time-slider-wrap { display: flex; width: 94%; height: 24px; }
+.time-slider { width: 100%; }
+.time-chip { min-height: 36px; }
+#weather { color: #ecc995; text-decoration: underline; text-underline-offset: 3px; }
+.arrival-whisper {
+  width: min(96vw, 34rem);
+  padding: 2rem 1.25rem;
+  top: 42%;
+  text-shadow: 0 1px 5px #18110b;
+  background: radial-gradient(ellipse closest-side, #140f0ae0, #140f0a80 70%, transparent 100%);
+}
+.arrival-sub { max-width: 19rem; margin: .7rem auto 0; color: #fff5e2; text-wrap: balance; }
+.intro-link {
+  pointer-events: auto;
+  min-height: 44px;
+  margin-top: .5rem;
+  cursor: pointer;
+  color: #ffe1a9;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.overlay-root {
+  margin: 0;
+  max-width: none;
+  max-height: none;
+  width: 100%;
+  height: 100%;
+  border: none;
+  color: inherit;
+  cursor: auto;
+  overscroll-behavior: contain;
+}
+.overlay-root:not([open]) { display: none; }
+.overlay-root::backdrop { background: transparent; }
+
+.hotspot::before {
+  content: '';
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .35s;
+}
+.hotspot:is(:hover,:focus-visible)::before { opacity: 1; }
+[data-artifact-id="mv-studio-delphi"]::before,
+[data-artifact-id="mv-calm-software"]::before {
+  width: 145px;
+  height: 145px;
+  background: radial-gradient(#ffe397aa, #ffac4340 35%, transparent 68%);
+}
+[data-artifact-id="mv-deck-notebook"]::before {
+  width: 34px;
+  height: 23px;
+  background: linear-gradient(110deg,#fae0af,#fffbef);
+  transform-origin: left bottom;
+  clip-path: polygon(0 60%,65% 0,100% 32%,32% 100%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-artifact-id="mv-calm-software"]:is(:hover,:focus-visible)::before { animation: flicker .48s infinite alternate; }
+  [data-artifact-id="mv-deck-notebook"]:is(:hover,:focus-visible)::before { animation: flutter 1.5s infinite; }
+  /* Trace the chair in the original painting so it pivots around its feet. */
+  [data-region="mill-valley"]:has([data-artifact-id="mv-porch-chair"]:is(:hover,:focus-visible))::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: url('/art/mill-valley.webp') center / cover;
+    filter: var(--light);
+    pointer-events: none;
+    clip-path: polygon(0 65%, 7% 67%, 9.7% 76%, 14% 74%, 21% 83%, 21% 100%, 0 100%);
+    transform-origin: 13.5% 95%;
+    animation: rock 1.8s ease-in-out infinite;
+  }
+}
+@keyframes flicker { 40% { opacity: .57; } 80% { opacity: .84; transform: scale(.89); } }
+@keyframes flutter { from { transform: perspective(100px) rotateY(-15deg); } to { transform: perspective(100px) rotateY(-165deg); opacity: 0; } }
+@keyframes rock { 50% { transform: rotate(-1.5deg); } }
+@media (max-width: 760px) {
+  .hud-top { padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right)); gap: 4px; align-items: center; }
+  .place-brand, .place-sep, .place-meta, .hud-actions span { display: none; }
+  .place-plate { padding: 0 .6rem; }
+  .place-plate-btn { align-items: center; min-height: 44px; white-space: nowrap; }
+  .place-name { font-size: clamp(.82rem, 4vw, 1rem); }
+  .hud-actions { gap: 4px; }
+  .hud-actions .hud-pill { padding: 0; justify-content: center; width: 44px; height: 44px; }
+  .overlay-root { padding: .75rem; }
+  .journal-footer { flex-wrap: wrap; gap: 1rem; }
+  .journal-body p { font-size: 1rem; line-height: 1.59; }
+
+}
+@media (max-height: 480px) {
+  .arrival-whisper { top: 50%; padding: .25rem; }
+  .arrival-eyebrow { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0s !important; animation: none !important; }
+}
+
+.journal-footer button { cursor: pointer; }
+.notebook-tip { font: italic 1rem/1.45 var(--font-serif); color: #75451f; }
+@media (max-width: 360px) {
+  .place-name { font-size: 12px; }
+  .place-plate { padding-inline: 6px; }
+  .time-dock { padding-inline: 6px; }
 }

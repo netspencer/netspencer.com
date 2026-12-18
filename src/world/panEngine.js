@@ -42,7 +42,7 @@ export class PanEngine {
 
     this._bindEvents()
     this.resize()
-    this._tick()
+    this._wake()
   }
 
   setLocked(locked) {
@@ -80,10 +80,11 @@ export class PanEngine {
    */
   panToPercent(xPct, yPct, instant = false) {
     // Convert 0..100 to -1..1 target offset (inverted because moving stage left reveals right)
-    const nx = ((xPct - 50) / 50) * -0.85
+    const nx = (0.5 - xPct / 100) * this.stageW / (this.maxX || 1)
     const ny = ((yPct - 50) / 50) * -0.85
     this.targetX = Math.max(-1, Math.min(1, nx))
     this.targetY = Math.max(-1, Math.min(1, ny))
+    this._wake()
     if (instant) {
       this.currentX = this.targetX
       this.currentY = this.targetY
@@ -94,6 +95,7 @@ export class PanEngine {
   reset(instant = false) {
     this.targetX = 0
     this.targetY = 0
+    this._wake()
     if (instant) {
       this.currentX = 0
       this.currentY = 0
@@ -102,6 +104,7 @@ export class PanEngine {
   }
 
   nudge(dxNorm, dyNorm) {
+    this._wake()
     this.targetX = Math.max(-1, Math.min(1, this.targetX + dxNorm))
     this.targetY = Math.max(-1, Math.min(1, this.targetY + dyNorm))
   }
@@ -124,6 +127,9 @@ export class PanEngine {
 
     window.addEventListener('pointermove', (e) => {
       if (!this.locked) {
+        this._wake()
+      }
+      if (!this.locked && e.pointerType === "mouse") {
         const nx = (e.clientX / Math.max(1, this.vw)) * 2 - 1
         const ny = (e.clientY / Math.max(1, this.vh)) * 2 - 1
         this.pointerX = nx
@@ -179,11 +185,16 @@ export class PanEngine {
     }
   }
 
+  _wake() {
+    if (!this.rafId) this.rafId = requestAnimationFrame(() => this._tick())
+  }
+
   _tick() {
-    const ease = this.reducedMotion ? 0.35 : 0.085
+    this.rafId = null
+    const ease = this.reducedMotion ? 1 : 0.085
     this.currentX += (this.targetX - this.currentX) * ease
     this.currentY += (this.targetY - this.currentY) * ease
     this._applyTransform(false)
-    this.rafId = requestAnimationFrame(() => this._tick())
+    if (Math.hypot(this.targetX - this.currentX, this.targetY - this.currentY) > 0.0001) this._wake()
   }
 }

@@ -1,7 +1,7 @@
 /**
  * Fold-Out California Illustrated Atlas.
  * Overlays curved hand-drawn travel routes and interactive region pins
- * directly onto `/art/california-map.jpg`.
+ * directly onto `/art/california-map.webp`.
  */
 
 import { REGIONS, MAP_ROUTES, getRegionById } from '../world/regions.js'
@@ -69,7 +69,7 @@ export function renderAtlasHtml({ currentRegionId, discoveredIds }) {
       </div>
 
       <div class="atlas-map-frame">
-        <img src="/art/california-map.jpg" alt="Illustrated topographic relief map of California" class="atlas-map-img" />
+        <img src="/art/california-map.webp" alt="Illustrated topographic relief map of California" class="atlas-map-img" />
         <svg class="atlas-routes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           ${pathsSvg}
         </svg>

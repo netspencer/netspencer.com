@@ -12,8 +12,9 @@ export const REGIONS = [
     name: 'Mill Valley',
     subtitle: 'In the canyon, above the trees',
     badge: 'Home',
-    image: '/art/mill-valley.jpg',
-    coords: '37.9060° N, 122.5450° W',
+    image: '/art/mill-valley.webp',
+    latitude: 37.9060,
+    longitude: -122.5450,
     elevation: '840 ft · Mt. Tamalpais Foothills',
     mapPos: { x: 37.8, y: 42.6 },
     atmosphere: 'redwoods',
@@ -33,8 +34,8 @@ export const REGIONS = [
     artifacts: [
       {
         id: 'mv-deck-notebook',
-        title: 'The Canyon Deck',
-        hint: 'Open field notebook',
+        title: 'Spencer’s notebook',
+        hint: 'A little about me',
         category: 'About',
         kind: 'journal',
         x: 33.2,
@@ -44,11 +45,10 @@ export const REGIONS = [
         heading: 'Spencer Schoeben',
         subhead: 'Mill Valley, California · Founding engineer at Delphi',
         paragraphs: [
-          "Welcome to the porch. If you stand out here early enough, the fog sits below the treetops like a slow white river and Mount Tam pokes out above it.",
-          "I've been teaching myself to code since middle school. It started because I wanted to make things, and it never really stopped. Somewhere along the way it turned into a career, but the part I love is still the same: someone has a problem, and I get to figure out how to make it go away.",
-          "This site isn't a resume. Wander around the canyon, flip through what's left out on the railing, or head out on the map to Tahoe, Big Sur, Sonoma, or Manhattan Beach."
+          "This is the view from my porch. On foggy mornings, Mount Tam looks like an island.",
+          "I taught myself to code in middle school because I wanted to make things. My favorite part is still sitting down with someone, finding out what’s bugging them, and building a little thing that fixes it.",
+          "I’m a dad. Weekends are for pancakes, redwood trails, and pointing out red-tailed hawks."
         ],
-        footnote: 'Drag to look around · Press M for the California map',
       },
       {
         id: 'mv-studio-delphi',
@@ -153,8 +153,9 @@ export const REGIONS = [
     name: 'Big Sur',
     subtitle: 'Where the Santa Lucia mountains drop into the Pacific',
     badge: 'Highway 1',
-    image: '/art/big-sur.jpg',
-    coords: '36.2704° N, 121.8081° W',
+    image: '/art/big-sur.webp',
+    latitude: 36.2704,
+    longitude: -121.8081,
     elevation: '380 ft · Coastal Bluff',
     mapPos: { x: 41.2, y: 60.2 },
     atmosphere: 'coast',
@@ -234,8 +235,9 @@ export const REGIONS = [
     name: 'Lake Tahoe',
     subtitle: 'Granite boulders, Jeffrey pines, and cold clear water',
     badge: 'High Sierra',
-    image: '/art/tahoe.jpg',
-    coords: '39.0968° N, 120.0324° W',
+    image: '/art/tahoe.webp',
+    latitude: 39.0968,
+    longitude: -120.0324,
     elevation: '6,225 ft · Sierra Nevada',
     mapPos: { x: 49.8, y: 33.6 },
     atmosphere: 'alpine',
@@ -311,8 +313,9 @@ export const REGIONS = [
     name: 'Sonoma & Napa',
     subtitle: 'Golden oak hills, vine rows, and late-afternoon light',
     badge: 'Wine Country',
-    image: '/art/sonoma.jpg',
-    coords: '38.2919° N, 122.4580° W',
+    image: '/art/sonoma.webp',
+    latitude: 38.2919,
+    longitude: -122.4580,
     elevation: '240 ft · Valley Floor',
     mapPos: { x: 38.6, y: 37.8 },
     atmosphere: 'valley',
@@ -392,8 +395,9 @@ export const REGIONS = [
     name: 'Manhattan Beach',
     subtitle: 'Salt air, pier pilings, and warm Pacific sunset swell',
     badge: 'South Bay',
-    image: '/art/manhattan-beach.jpg',
-    coords: '33.8847° N, 118.4109° W',
+    image: '/art/manhattan-beach.webp',
+    latitude: 33.8847,
+    longitude: -118.4109,
     elevation: '12 ft · The Strand',
     mapPos: { x: 56.2, y: 79.4 },
     atmosphere: 'beach',
@@ -461,6 +465,10 @@ export const REGIONS = [
     ],
   },
 ]
+
+for (const region of REGIONS) {
+  region.coords = region.latitude.toFixed(4) + '° N, ' + Math.abs(region.longitude).toFixed(4) + '° W'
+}
 
 export const MAP_ROUTES = [
   ['sonoma', 'mill-valley'],

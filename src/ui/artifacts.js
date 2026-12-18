@@ -37,6 +37,14 @@ export function renderArtifactHtml(artifact, region, { timeAtmo, soundEnabled })
 
   // 1. LINED FIELD JOURNAL / LOGBOOK
   if (kind === 'journal') {
+    const notebook = artifact.id === 'mv-deck-notebook'
+    const tips = [
+      'Set the sun dial to Night and tap the sky to draw a constellation.',
+      'Try the radio in the fog below Mount Tam. Each station has its own sound.',
+      'There’s something at the end of the Manhattan Beach pier at dusk.',
+      'I left a few books under the cypress in Big Sur.',
+    ]
+    const today = Math.floor(Date.now() / 86400000) % tips.length
     return `
       <article class="artifact-card artifact-journal" role="dialog" aria-modal="true" aria-label="${escapeHtml(artifact.title)}">
         <div class="journal-ribbon" aria-hidden="true"></div>
@@ -50,10 +58,13 @@ export function renderArtifactHtml(artifact, region, { timeAtmo, soundEnabled })
         <div class="journal-body">
           ${renderParagraphs(artifact.paragraphs)}
         </div>
+        ${notebook ? '<p class="notebook-tip">P.S. ' + tips[today] + '</p>' : ''}
         ${artifact.pullQuote ? `<blockquote class="journal-quote">&ldquo;${escapeHtml(artifact.pullQuote)}&rdquo;</blockquote>` : ''}
         <div class="journal-footer">
           ${
-            artifact.url
+            notebook
+              ? '<button class="tactile-link" data-studio>Visit the studio →</button><a class="tactile-link" href="mailto:spencer@netspencer.com">Say hello</a>'
+              : artifact.url
               ? `<a class="tactile-link" href="${escapeHtml(artifact.url)}" target="_blank" rel="noopener noreferrer">Visit ${escapeHtml(artifact.heading)} &rarr;</a>`
               : `<span class="mono-meta">${escapeHtml(artifact.footnote || region.elevation)}</span>`
           }

@@ -37,13 +37,13 @@
     />
   </head>
   <body>
-    <div id="app" class="world-viewport" aria-live="polite">
+    <div id="app" class="world-viewport">
       <!-- Full-bleed pannable painted California stage -->
       <div id="world-stage" class="world-stage">
         <img
           id="scene-painting"
           class="scene-painting"
-          src="/art/mill-valley.jpg"
+          fetchpriority="high"
           alt="Mill Valley canyon above the coastal redwoods"
           draggable="false"
         />
@@ -71,7 +71,7 @@
         </div>
 
         <nav class="hud-actions" aria-label="World controls">
-          <button type="button" id="btn-atlas" class="hud-pill" title="California Map (M)">
+          <button type="button" id="btn-atlas" aria-label="Map" class="hud-pill" title="California Map (M)">
             <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M3 5.2 7.5 3.5 12.5 5.2 17 3.5v11.3l-4.5 1.7-5-1.7L3 16.5V5.2Z" />
               <path d="M7.5 3.5v11.3M12.5 5.2v11.3" />
@@ -79,13 +79,12 @@
             <span>Map</span>
           </button>
 
-          <button type="button" id="btn-journal" class="hud-pill" title="Field Journal (J)">
+          <button type="button" id="btn-journal" aria-label="Field journal" class="hud-pill" title="Field Journal (J)">
             <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M5 3.5h8.5a2 2 0 0 1 2 2v11a1.5 1.5 0 0 0-1.5-1.5H5a1.5 1.5 0 0 0-1.5 1.5v-11a2 2 0 0 1 1.5-2Z" />
               <path d="M6.5 3.5v11.5" />
             </svg>
             <span>Journal</span>
-            <span id="hud-count" class="hud-count">0/18</span>
           </button>
 
           <button type="button" id="btn-sound" class="hud-pill hud-pill--icon" aria-pressed="false" title="Toggle California soundscape (S)">
@@ -104,27 +103,44 @@
       <!-- Gentle non-blocking arrival whisper over Mill Valley -->
       <div id="arrival-whisper" class="arrival-whisper" data-no-pan>
         <p class="arrival-eyebrow">Mill Valley, California</p>
-        <h1 class="arrival-title">In the canyon, above the trees</h1>
-        <p class="arrival-sub">Drag to look around. Click glowing details to inspect artifacts of Spencer&rsquo;s mind.</p>
+        <h1 class="arrival-title">Hey, I’m Spencer.</h1>
+        <p class="arrival-sub">I build things at Delphi and live above the redwoods in Mill Valley.</p>
       </div>
 
       <!-- Bottom HUD: Region trail portals & live Pacific Time-of-Day sun dial -->
       <footer class="hud-bottom" data-no-pan>
-        <div id="neighbor-trails" class="neighbor-trails" aria-label="Nearby California destinations"></div>
-
-        <div class="time-dock" aria-label="California time of day">
-          <div class="time-presets">
-            <button type="button" class="time-chip is-active" data-time-live title="Sync to live California time">Live</button>
-            <button type="button" class="time-chip" data-time-hour="6.75">Dawn</button>
-            <button type="button" class="time-chip" data-time-hour="12.5">Sun</button>
-            <button type="button" class="time-chip" data-time-hour="17.5">Golden</button>
-            <button type="button" class="time-chip" data-time-hour="21.75">Night</button>
+        <details class="dock" name="controls">
+          <summary class="hud-pill" aria-label="Nearby trails" title="Nearby trails">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#efc589" stroke-width="1.5" aria-hidden="true">
+              <path d="M12 2v2m0 5v3m0 5v5M4 4h14l3 2.5L18 9H4zM20 12H6l-3 2.5L6 17h14z"/>
+            </svg>
+            Trails
+          </summary>
+          <div id="neighbor-trails" class="neighbor-trails" aria-label="Nearby California destinations"></div>
+        </details>
+        <details class="dock" name="controls">
+          <summary class="hud-pill" aria-label="Time and weather" title="Time and weather">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#efc589" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="5"/>
+              <path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/>
+            </svg>
+          </summary>
+          <div class="time-dock">
+            <span id="clock-label"></span>
+            <div class="time-presets">
+              <button type="button" class="time-chip is-active" data-time-live title="Sync to live California time">Live</button>
+              <button type="button" class="time-chip" data-time-hour="6.75">Dawn</button>
+              <button type="button" class="time-chip" data-time-hour="12.5">Sun</button>
+              <button type="button" class="time-chip" data-time-hour="17.5">Golden</button>
+              <button type="button" class="time-chip" data-time-hour="21.75">Night</button>
+            </div>
+            <label class="time-slider-wrap" title="Drag through the California day">
+              <span class="sr-only">Time of day in California</span>
+              <input id="time-slider" type="range" min="0" max="24" step="0.1" value="17.5" class="time-slider" />
+            </label>
+            <a id="weather" href="https://open-meteo.com/" target="_blank" rel="noopener" hidden></a>
           </div>
-          <label class="time-slider-wrap" title="Drag through the California day">
-            <span class="sr-only">Time of day in California</span>
-            <input id="time-slider" type="range" min="0" max="24" step="0.1" value="17.5" class="time-slider" />
-          </label>
-        </div>
+        </details>
       </footer>
 
       <!-- Travel transition curtain -->
@@ -136,7 +152,7 @@
       </div>
 
       <!-- Overlay roots (Artifact, California Atlas, Field Journal) -->
-      <div id="overlay-root" class="overlay-root" hidden data-no-pan></div>
+      <dialog id="overlay-root" class="overlay-root" data-no-pan></dialog>
     </div>
 
     <script type="module" src="/src/main.js"></script>

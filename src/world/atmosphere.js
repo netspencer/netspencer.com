@@ -1,5 +1,5 @@
 /**
- * Real-time painterly 60fps HTML5 Canvas atmospheric layer.
+ * Real-time painterly HTML5 Canvas atmospheric layer.
  * Renders biome-specific living California weather & wildlife directly over
  * the stage without obscuring the gouache brushwork:
  * - Multi-layer drifting marine fog / coastal mist
@@ -18,9 +18,15 @@ export class AtmosphereEngine {
     this.timeAtmo = null
     this.width = 1344
     this.height = 756
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2)
+    this.dpr = Math.min(window.devicePixelRatio || 1, 1.5)
     this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
+    const month = Number(new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/Los_Angeles', month: 'numeric',
+    }).format(new Date()))
+    const seasons = [' saturate(.88)', ' saturate(1.1)', '', ' sepia(.15)']
+    this.seasonFilter = seasons[Math.floor((month % 12) / 3)]
+    this.constellation = []
     this.motes = []
     this.birds = []
     this.stars = []
@@ -32,7 +38,11 @@ export class AtmosphereEngine {
 
     this._seedStars()
     this._tick = this._tick.bind(this)
-    this.rafId = requestAnimationFrame(this._tick)
+    this.invalidate()
+  }
+
+  invalidate() {
+    if (!this.rafId) this.rafId = requestAnimationFrame(this._tick)
   }
 
   resize(w, h) {
@@ -41,21 +51,30 @@ export class AtmosphereEngine {
     this.canvas.width = Math.round(this.width * this.dpr)
     this.canvas.height = Math.round(this.height * this.dpr)
     this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0)
+    this.invalidate()
   }
 
   setRegion(region) {
+    this.constellation = []
     this.region = region
     this._seedBiome(region.atmosphere)
+    this.invalidate()
   }
 
   setTimeAtmosphere(atmo) {
     this.timeAtmo = atmo
+    this.invalidate()
   }
 
   /**
    * Subtle delight: clicking open sky gently startles nearby birds into a wider glide.
    */
   poke(xPct, yPct) {
+    if (this.timeAtmo.nightWeight > 0.5 && yPct < 45) {
+      this.constellation.push({ x: xPct / 100, y: yPct / 100 })
+      if (this.constellation.length > 9) this.constellation.shift()
+      this.invalidate()
+    }
     const px = (xPct / 100) * this.width
     const py = (yPct / 100) * this.height
     for (const b of this.birds) {
@@ -174,14 +193,37 @@ export class AtmosphereEngine {
   }
 
   _tick(now) {
-    const dt = Math.min(0.05, (now - this.lastTs) / 1000)
-    this.lastTs = now
+    this.rafId = null
     if (!this.reducedMotion) {
-      this.t += dt
+      this.invalidate()
+      if (now - this.lastTs < 32) return
     }
-
+    const dt = this.reducedMotion ? 0 : Math.min(0.05, (now - this.lastTs) / 1000)
+    this.lastTs = now
+    this.t += dt
     this._render(dt)
-    this.rafId = requestAnimationFrame(this._tick)
+  }
+
+  _weatherLayer(ctx, w, h) {
+    if (!this.weather || this.weather === 'Clear') return
+    ctx.save()
+    ctx.fillStyle = this.weather === 'Fog' ? 'rgba(190,202,212,.21)' : 'rgba(40,54,74,.14)'
+    ctx.fillRect(0, 0, w, h)
+    if (this.weather === 'Rain' || this.weather === 'Snow') {
+      const snow = this.weather === 'Snow'
+      ctx.strokeStyle = snow ? '#fff9' : '#daeaff66'
+      ctx.lineCap = 'round'
+      ctx.lineWidth = snow ? 3 : 1
+      ctx.beginPath()
+      for (let i = 0; i < 175; i++) {
+        const x = (i * 791.3 + this.t * 23) % w
+        const y = (i * 233.7 + this.t * (snow ? 44 : 380) * (1 + i % 5 / 10)) % h
+        ctx.moveTo(x, y)
+        ctx.lineTo(x + (snow ? 0 : 2), y + (snow ? 1 : 12))
+      }
+      ctx.stroke()
+    }
+    ctx.restore()
   }
 
   _render(dt) {
@@ -212,6 +254,32 @@ export class AtmosphereEngine {
         ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2)
         ctx.fill()
       }
+    }
+
+    if (atmo.nightWeight > 0.5) {
+      ctx.save()
+      ctx.strokeStyle = '#fff3be80'
+      ctx.fillStyle = '#fff7dc'
+      ctx.beginPath()
+      for (const point of this.constellation) ctx.lineTo(point.x * w, point.y * h)
+      ctx.stroke()
+      for (const point of this.constellation) {
+        ctx.beginPath()
+        ctx.arc(point.x * w, point.y * h, 2.5, 0, 2 * Math.PI)
+        ctx.fill()
+      }
+      // A brief meteor once every minute or so.
+      const phase = (this.t + 51) % 67
+      if (phase < 1.4) {
+        ctx.globalAlpha = Math.sin(phase * Math.PI / 1.4)
+        const x = w * (.31 + phase * .16)
+        const y = h * (.05 + phase * .1)
+        ctx.beginPath()
+        ctx.moveTo(x, y)
+        ctx.lineTo(x - w * .04, y - h * .025)
+        ctx.stroke()
+      }
+      ctx.restore()
     }
 
     // 2. Dawn cool rose-blue mist veil OR golden sunset glow
@@ -312,6 +380,8 @@ export class AtmosphereEngine {
       }
       ctx.restore()
     }
+
+    this._weatherLayer(ctx, w, h)
 
     // 7. Gliding California birds (hawks, pelicans, gulls, swallows)
     if (atmo.nightWeight < 0.72) {
