@@ -285,6 +285,24 @@
   box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.5);
 }
 
+.place-plate-row {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+}
+
+.place-home-link {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  color: rgba(246, 224, 178, 0.82);
+  text-decoration: none;
+  transition: color 0.18s ease;
+}
+.place-home-link:hover {
+  color: #fff6e4;
+}
+
 .place-plate-btn {
   display: inline-flex;
   align-items: baseline;
@@ -382,36 +400,35 @@
 
 .arrival-whisper {
   position: fixed;
-  left: 50%;
-  top: 50%;
+  left: 0;
+  right: 0;
+  top: 42%;
+  margin-inline: auto;
+  translate: 0 -50%;
   z-index: 15;
   text-align: center;
-  padding: 2.2rem 2.8rem;
+  padding: 2rem 1.25rem;
   pointer-events: none;
-  max-width: min(92vw, 34rem);
-  background: radial-gradient(
-    ellipse at center,
-    rgba(16, 13, 10, 0.56) 0%,
-    rgba(16, 13, 10, 0.24) 52%,
-    transparent 78%
-  );
+  width: min(96vw, 34rem);
+  background: radial-gradient(ellipse closest-side, #140f0ae0, #140f0a80 70%, transparent 100%);
+  text-shadow: 0 1px 5px #18110b;
   opacity: 0;
-  filter: blur(6px);
-  transform: translate(-50%, -46%);
+  filter: blur(4px);
+  transform: translateY(10px);
   transition:
-    opacity 1.15s cubic-bezier(0.22, 0.8, 0.28, 1),
-    transform 1.15s cubic-bezier(0.22, 0.8, 0.28, 1),
-    filter 1.15s ease;
+    opacity 0.9s cubic-bezier(0.22, 0.8, 0.28, 1),
+    transform 0.9s cubic-bezier(0.22, 0.8, 0.28, 1),
+    filter 0.9s ease;
 }
 .arrival-whisper.is-visible {
   opacity: 1;
   filter: blur(0);
-  transform: translate(-50%, -50%);
+  transform: translateY(0);
 }
 .arrival-whisper.is-dismissed {
   opacity: 0;
-  filter: blur(8px);
-  transform: translate(-50%, -56%);
+  filter: blur(6px);
+  transform: translateY(-10px);
 }
 
 .arrival-eyebrow {
@@ -1975,13 +1992,6 @@
 .time-slider { width: 100%; }
 .time-chip { min-height: 36px; }
 #weather { color: #ecc995; text-decoration: underline; text-underline-offset: 3px; }
-.arrival-whisper {
-  width: min(96vw, 34rem);
-  padding: 2rem 1.25rem;
-  top: 42%;
-  text-shadow: 0 1px 5px #18110b;
-  background: radial-gradient(ellipse closest-side, #140f0ae0, #140f0a80 70%, transparent 100%);
-}
 .arrival-sub { max-width: 19rem; margin: .7rem auto 0; color: #fff5e2; text-wrap: balance; }
 .intro-link {
   pointer-events: auto;
@@ -2051,6 +2061,7 @@
   .hud-top { padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right)); gap: 4px; align-items: center; }
   .place-brand, .place-sep, .place-meta, .hud-actions span { display: none; }
   .place-plate { padding: 0 .6rem; }
+  .place-home-link { align-items: center; min-height: 44px; padding-right: .3rem; }
   .place-plate-btn { align-items: center; min-height: 44px; white-space: nowrap; }
   .place-name { font-size: clamp(.82rem, 4vw, 1rem); }
   .hud-actions { gap: 4px; }

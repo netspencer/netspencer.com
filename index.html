@@ -3,158 +3,120 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Spencer Schoeben — Mill Valley &amp; California</title>
+    <title>Spencer Schoeben — netspencer</title>
     <meta
       name="description"
-      content="An interactive California garden &amp; art project by Spencer Schoeben. Start on the deck in Mill Valley above the redwoods and wander out to Big Sur, Lake Tahoe, Sonoma, and Manhattan Beach."
+      content="Spencer Schoeben — engineer in Mill Valley, California. Dynamic articles on building software, agent systems, and 2026 at Delphi, plus an interactive California world."
     />
     <link rel="canonical" href="https://netspencer.com/" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:url" content="https://netspencer.com/" />
-    <meta property="og:title" content="Spencer Schoeben — Mill Valley &amp; California" />
+    <meta property="og:title" content="Spencer Schoeben — netspencer" />
     <meta property="og:site_name" content="netspencer" />
     <meta
       property="og:description"
-      content="Step onto the deck in Mill Valley above the redwoods. Explore artifacts of Spencer's mind across California."
+      content="Dynamic articles on software, evals, and 2026 at Delphi — plus an interactive corner of California."
     />
     <meta property="og:image" content="https://netspencer.com/art/mill-valley.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1344" />
     <meta property="og:image:height" content="756" />
-    <meta property="og:image:alt" content="Painterly view from a Mill Valley cedar deck above coastal redwoods looking toward Mount Tamalpais." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@netspencer" />
     <meta name="twitter:creator" content="@netspencer" />
     <meta name="twitter:image" content="https://netspencer.com/art/mill-valley.jpg" />
-    <meta name="theme-color" content="#1e1b16" />
+    <meta name="theme-color" content="#faf7f1" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;1,9..40,400&family=Fraunces:ital,opsz,SOFT,wght@0,9..144,60,400..600;1,9..144,60,400..500&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;1,9..40,400&family=Fraunces:ital,opsz,SOFT,wght@0,9..144,60,400..600;1,9..144,60,400..500&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400..500;1,6..72,400..500&display=swap"
       rel="stylesheet"
     />
   </head>
-  <body>
-    <div id="app" class="world-viewport">
-      <!-- Full-bleed pannable painted California stage -->
-      <div id="world-stage" class="world-stage">
-        <img
-          id="scene-painting"
-          class="scene-painting"
-          fetchpriority="high"
-          alt="Mill Valley canyon above the coastal redwoods"
-          draggable="false"
-        />
-        <div id="scene-grade" class="scene-grade" aria-hidden="true"></div>
-        <canvas id="atmosphere-canvas" class="atmosphere-canvas" aria-hidden="true"></canvas>
-        <div id="hotspots-layer" class="hotspots-layer" aria-label="Discoverable objects in the scene"></div>
-      </div>
-
-      <!-- Subtle painterly edge vignette -->
-      <div class="world-vignette" aria-hidden="true"></div>
-
-      <!-- Minimal art-first HUD -->
-      <header class="hud-top" data-no-pan>
-        <div class="place-plate">
-          <button type="button" id="place-plate-btn" class="place-plate-btn" title="Open California Atlas (M)">
-            <span class="place-brand">netspencer</span>
-            <span class="place-sep" aria-hidden="true">/</span>
-            <span id="hud-region-name" class="place-name">Mill Valley</span>
-          </button>
-          <div class="place-meta">
-            <span id="hud-coords">37.9060° N, 122.5450° W</span>
-            <span aria-hidden="true">&middot;</span>
-            <span id="hud-time">Golden Hour</span>
-          </div>
-        </div>
-
-        <nav class="hud-actions" aria-label="World controls">
-          <button type="button" id="btn-atlas" aria-label="Map" class="hud-pill" title="California Map (M)">
-            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M3 5.2 7.5 3.5 12.5 5.2 17 3.5v11.3l-4.5 1.7-5-1.7L3 16.5V5.2Z" />
-              <path d="M7.5 3.5v11.3M12.5 5.2v11.3" />
-            </svg>
-            <span>Map</span>
-          </button>
-
-          <button type="button" id="btn-journal" aria-label="Field journal" class="hud-pill" title="Field Journal (J)">
-            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M5 3.5h8.5a2 2 0 0 1 2 2v11a1.5 1.5 0 0 0-1.5-1.5H5a1.5 1.5 0 0 0-1.5 1.5v-11a2 2 0 0 1 1.5-2Z" />
-              <path d="M6.5 3.5v11.5" />
-            </svg>
-            <span>Journal</span>
-          </button>
-
-          <button type="button" id="btn-sound" class="hud-pill hud-pill--icon" aria-pressed="false" title="Toggle California soundscape (S)">
-            <svg class="icon-sound-off" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M3.5 8h3l4-3.5v11L6.5 12h-3V8Z" />
-              <path d="M13.5 8l3 4m0-4-3 4" />
-            </svg>
-            <svg class="icon-sound-on" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M3.5 8h3l4-3.5v11L6.5 12h-3V8Z" />
-              <path d="M13.5 7.2a4 4 0 0 1 0 5.6M15.8 5a7 7 0 0 1 0 10" />
-            </svg>
-          </button>
+  <body class="editorial-body">
+    <div class="site-shell">
+      <header class="site-header">
+        <a href="/" class="site-wordmark">netspencer</a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="#writing">Writing</a>
+          <a href="/world/">World</a>
+          <a href="mailto:spencer@netspencer.com">Email</a>
         </nav>
       </header>
 
-      <!-- Gentle non-blocking arrival whisper over Mill Valley -->
-      <div id="arrival-whisper" class="arrival-whisper" data-no-pan>
-        <p class="arrival-eyebrow">Mill Valley, California</p>
-        <h1 class="arrival-title">Hey, I’m Spencer.</h1>
-        <p class="arrival-sub">I build things at Delphi and live above the redwoods in Mill Valley.</p>
-      </div>
+      <main class="home-main">
+        <section class="home-intro" aria-label="Introduction">
+          <p class="home-eyebrow">Mill Valley, California</p>
+          <h1 class="home-title">Spencer Schoeben</h1>
+          <p class="home-lead">
+            Engineer and builder. Founding engineer at Delphi, where I spent the last few years working on
+            digital minds, retrieval, evals, search, and software built for agents. I care about work that
+            compounds and software that feels calm.
+          </p>
+        </section>
 
-      <!-- Bottom HUD: Region trail portals & live Pacific Time-of-Day sun dial -->
-      <footer class="hud-bottom" data-no-pan>
-        <details class="dock" name="controls">
-          <summary class="hud-pill" aria-label="Nearby trails" title="Nearby trails">
-            <svg viewBox="0 0 24 24" fill="none" stroke="#efc589" stroke-width="1.5" aria-hidden="true">
-              <path d="M12 2v2m0 5v3m0 5v5M4 4h14l3 2.5L18 9H4zM20 12H6l-3 2.5L6 17h14z"/>
-            </svg>
-            Trails
-          </summary>
-          <div id="neighbor-trails" class="neighbor-trails" aria-label="Nearby California destinations"></div>
-        </details>
-        <details class="dock" name="controls">
-          <summary class="hud-pill" aria-label="Time and weather" title="Time and weather">
-            <svg viewBox="0 0 24 24" fill="none" stroke="#efc589" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="5"/>
-              <path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/>
-            </svg>
-          </summary>
-          <div class="time-dock">
-            <span id="clock-label"></span>
-            <div class="time-presets">
-              <button type="button" class="time-chip is-active" data-time-live title="Sync to live California time">Live</button>
-              <button type="button" class="time-chip" data-time-hour="6.75">Dawn</button>
-              <button type="button" class="time-chip" data-time-hour="12.5">Sun</button>
-              <button type="button" class="time-chip" data-time-hour="17.5">Golden</button>
-              <button type="button" class="time-chip" data-time-hour="21.75">Night</button>
-            </div>
-            <label class="time-slider-wrap" title="Drag through the California day">
-              <span class="sr-only">Time of day in California</span>
-              <input id="time-slider" type="range" min="0" max="24" step="0.1" value="17.5" class="time-slider" />
-            </label>
-            <a id="weather" href="https://open-meteo.com/" target="_blank" rel="noopener" hidden></a>
+        <section id="writing" class="home-section" aria-labelledby="writing-heading">
+          <div class="section-head">
+            <h2 id="writing-heading" class="section-label">Dynamic Articles</h2>
+            <span class="section-note">Read straight through, shift the lens, or play with the systems inside.</span>
           </div>
-        </details>
-      </footer>
+          <div id="articles-list" class="articles-list"></div>
+        </section>
 
-      <!-- Travel transition curtain -->
-      <div id="travel-curtain" class="travel-curtain" aria-hidden="true">
-        <div class="travel-curtain-inner">
-          <p id="travel-curtain-sub" class="mono-meta text-amber-200/75"></p>
-          <p id="travel-curtain-title" class="travel-curtain-title"></p>
+        <section class="home-section" aria-labelledby="world-heading">
+          <div class="section-head">
+            <h2 id="world-heading" class="section-label">For Fun</h2>
+            <span class="section-note">An interactive corner of California</span>
+          </div>
+
+          <a href="/world/" class="world-portal">
+            <div class="world-portal-media">
+              <img
+                src="/art/mill-valley.webp"
+                alt="Painterly view from a Mill Valley deck above coastal redwoods looking toward Mount Tamalpais"
+                loading="eager"
+              />
+              <div class="world-portal-scrim" aria-hidden="true"></div>
+              <div class="world-portal-live">
+                <span class="live-dot" aria-hidden="true"></span>
+                <span id="portal-ca-time">Mill Valley · Pacific Time</span>
+              </div>
+              <div class="world-portal-caption">
+                <p class="world-portal-title">Step into my world</p>
+                <p class="world-portal-sub">
+                  Start on the deck in Mill Valley above the redwoods and wander to Big Sur, Lake Tahoe, Sonoma,
+                  and Manhattan Beach.
+                </p>
+              </div>
+              <span class="world-portal-cta" aria-hidden="true">
+                Enter
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 10h10M11 6l4 4-4 4" />
+                </svg>
+              </span>
+            </div>
+          </a>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <div class="footer-links">
+          <a href="/writing/what-compounded/">What compounded</a>
+          <span aria-hidden="true">&middot;</span>
+          <a href="/world/">World</a>
+          <span aria-hidden="true">&middot;</span>
+          <a href="https://x.com/netspencer" target="_blank" rel="noopener noreferrer">X</a>
+          <span aria-hidden="true">&middot;</span>
+          <a href="https://github.com/netspencer" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span aria-hidden="true">&middot;</span>
+          <a href="mailto:spencer@netspencer.com">Email</a>
         </div>
-      </div>
-
-      <!-- Overlay roots (Artifact, California Atlas, Field Journal) -->
-      <dialog id="overlay-root" class="overlay-root" data-no-pan></dialog>
+        <p class="footer-meta">37.9060° N, 122.5450° W</p>
+      </footer>
     </div>
 
-    <script type="module" src="/src/main.js"></script>
+    <script type="module" src="/src/home.js"></script>
   </body>
 </html>

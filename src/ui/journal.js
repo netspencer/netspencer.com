@@ -76,7 +76,9 @@ export function renderJournalHtml({ currentRegionId, discoveredIds }) {
       </div>
 
       <div class="journal-drawer-foot">
-        <a href="https://delphi.ai" target="_blank" rel="noopener noreferrer">Delphi</a>
+        <a href="/">Home</a>
+        <span>&middot;</span>
+        <a href="/writing/what-compounded/">What compounded</a>
         <span>&middot;</span>
         <a href="https://x.com/netspencer" target="_blank" rel="noopener noreferrer">X</a>
         <span>&middot;</span>
