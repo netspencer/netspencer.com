@@ -3,20 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Spencer Schoeben — netspencer</title>
+    <title>Spencer Schoeben — Digital Architect</title>
     <meta
       name="description"
-      content="Spencer Schoeben — engineer in Mill Valley, California. Dynamic articles on building software, agent systems, and 2026 at Delphi, plus an interactive California world."
+      content="Spencer Schoeben — Digital Architect and Founding Engineer at Delphi in Mill Valley, California. An interactive career archive across AI systems, infrastructure, mobile, and product craft."
     />
     <link rel="canonical" href="https://netspencer.com/" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:url" content="https://netspencer.com/" />
-    <meta property="og:title" content="Spencer Schoeben — netspencer" />
+    <meta property="og:title" content="Spencer Schoeben — Digital Architect" />
     <meta property="og:site_name" content="netspencer" />
     <meta
       property="og:description"
-      content="Dynamic articles on software, evals, and 2026 at Delphi — plus an interactive corner of California."
+      content="Digital Architect and Founding Engineer at Delphi. An interactive reverse-chronological archive of systems and products built from 2007 to the present."
     />
     <meta property="og:image" content="https://netspencer.com/art/mill-valley.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
@@ -26,97 +26,32 @@
     <meta name="twitter:site" content="@netspencer" />
     <meta name="twitter:creator" content="@netspencer" />
     <meta name="twitter:image" content="https://netspencer.com/art/mill-valley.jpg" />
-    <meta name="theme-color" content="#faf7f1" />
+    <meta name="theme-color" content="#f8f8f6" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;1,9..40,400&family=Fraunces:ital,opsz,SOFT,wght@0,9..144,60,400..600;1,9..144,60,400..500&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400..500;1,6..72,400..500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <script>
+      !(function () {
+        try {
+          var saved = localStorage.getItem('netspencer-theme')
+          var dark =
+            saved === 'dark' ||
+            (saved !== 'light' &&
+              window.matchMedia &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches)
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+          var meta = document.querySelector('meta[name="theme-color"]')
+          if (meta) meta.setAttribute('content', dark ? '#111214' : '#f8f8f6')
+        } catch (e) {}
+      })()
+    </script>
   </head>
-  <body class="editorial-body">
-    <div class="site-shell">
-      <header class="site-header">
-        <a href="/" class="site-wordmark">netspencer</a>
-        <nav class="site-nav" aria-label="Primary">
-          <a href="#writing">Writing</a>
-          <a href="/world/">World</a>
-          <a href="mailto:spencer@netspencer.com">Email</a>
-        </nav>
-      </header>
-
-      <main class="home-main">
-        <section class="home-intro" aria-label="Introduction">
-          <p class="home-eyebrow">Mill Valley, California</p>
-          <h1 class="home-title">Spencer Schoeben</h1>
-          <p class="home-lead">
-            Engineer and builder. Founding engineer at Delphi, where I spent the last few years working on
-            digital minds, retrieval, evals, search, and software built for agents. I care about work that
-            compounds and software that feels calm.
-          </p>
-        </section>
-
-        <section id="writing" class="home-section" aria-labelledby="writing-heading">
-          <div class="section-head">
-            <h2 id="writing-heading" class="section-label">Dynamic Articles</h2>
-            <span class="section-note">Read straight through, shift the lens, or play with the systems inside.</span>
-          </div>
-          <div id="articles-list" class="articles-list"></div>
-        </section>
-
-        <section class="home-section" aria-labelledby="world-heading">
-          <div class="section-head">
-            <h2 id="world-heading" class="section-label">For Fun</h2>
-            <span class="section-note">An interactive corner of California</span>
-          </div>
-
-          <a href="/world/" class="world-portal">
-            <div class="world-portal-media">
-              <img
-                src="/art/mill-valley.webp"
-                alt="Painterly view from a Mill Valley deck above coastal redwoods looking toward Mount Tamalpais"
-                loading="eager"
-              />
-              <div class="world-portal-scrim" aria-hidden="true"></div>
-              <div class="world-portal-live">
-                <span class="live-dot" aria-hidden="true"></span>
-                <span id="portal-ca-time">Mill Valley · Pacific Time</span>
-              </div>
-              <div class="world-portal-caption">
-                <p class="world-portal-title">Step into my world</p>
-                <p class="world-portal-sub">
-                  Start on the deck in Mill Valley above the redwoods and wander to Big Sur, Lake Tahoe, Sonoma,
-                  and Manhattan Beach.
-                </p>
-              </div>
-              <span class="world-portal-cta" aria-hidden="true">
-                Enter
-                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M5 10h10M11 6l4 4-4 4" />
-                </svg>
-              </span>
-            </div>
-          </a>
-        </section>
-      </main>
-
-      <footer class="site-footer">
-        <div class="footer-links">
-          <a href="/writing/what-compounded/">What compounded</a>
-          <span aria-hidden="true">&middot;</span>
-          <a href="/world/">World</a>
-          <span aria-hidden="true">&middot;</span>
-          <a href="https://x.com/netspencer" target="_blank" rel="noopener noreferrer">X</a>
-          <span aria-hidden="true">&middot;</span>
-          <a href="https://github.com/netspencer" target="_blank" rel="noopener noreferrer">GitHub</a>
-          <span aria-hidden="true">&middot;</span>
-          <a href="mailto:spencer@netspencer.com">Email</a>
-        </div>
-        <p class="footer-meta">37.9060° N, 122.5450° W</p>
-      </footer>
-    </div>
-
+  <body>
+    <div id="home-root"></div>
     <script type="module" src="/src/home.js"></script>
   </body>
 </html>
